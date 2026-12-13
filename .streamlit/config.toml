@@ -1,0 +1,9 @@
+[theme]
+base = "dark"
+primaryColor = "#6EE7B7"             # single mint accent: buttons, sliders, active tab
+backgroundColor = "#0E0E10"          # near-black
+secondaryBackgroundColor = "#17171A" # sidebar, inputs, cards
+textColor = "#E4E4E7"                # soft white
+font = "sans serif"
+dataframeBorderColor = "#0E0E10"            # gleich wie backgroundColor
+dataframeHeaderBackgroundColor = "#0E0E10"  # Kopfzeile ohne eigenen Streifen
