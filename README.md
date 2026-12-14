@@ -1,4 +1,7 @@
-# Music listening pipeline
+<h1>
+      <img src="assets/icon.png" alt="" width="36" align="absmiddle">
+      Music listening pipeline
+</h1>
 
 [![CI](https://github.com/kubaamarczak/music-elt-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/kubaamarczak/music-elt-pipeline/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
@@ -9,7 +12,11 @@
 
 A personal ELT pipeline that collects, transforms, predicts and visualizes my music listening history from **Last.fm** and **Spotify**. Built as a hands-on data engineering learning project.
 
-> [![streamlit app](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://kubaamarczak-music-elt-pipeline-dashboard.streamlit.app)
+> <p align="left">
+>   <a href="https://kubaamarczak-music-elt-pipeline-dashboard.streamlit.app">
+>     <img src="assets/badge-dashboard.png" alt="Open dashboard" width="200">
+>   </a>
+> </p>
 
 ---
 
