@@ -65,9 +65,10 @@ def last_timestamp(db_path: str) -> int | None:
         ts = con.execute("SELECT MAX(played_at_ts) FROM raw_scrobbles").fetchone()[0]
         con.close()
         return int(ts) + 1 if ts else None
-    except Exception as e:
+    except duckdb.Error as e:
         print(f"No incremental start ({type(e).__name__}: {e}), loading full history")
         return None
+    return int(ts) + 1 if ts else None
 
 
 def fetch_all_scrobbles(limit_per_page: int = 200, from_ts: int | None = None):
