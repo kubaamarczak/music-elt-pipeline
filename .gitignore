@@ -1,8 +1,7 @@
-cd /Users/jakubmarczak/python/music-etl-project
-cat > .gitignore << 'EOF'
 # Sensible Daten
 .env
 *.duckdb
+exports/
 
 # Spotify/Last.fm Rohdaten (persönliche Daten)
 raw_scrobbles.json
@@ -20,5 +19,4 @@ music_transform/profiles.yml
 
 # Airflow
 airflow/logs/
-EOF
 airflow/docker-compose.yaml

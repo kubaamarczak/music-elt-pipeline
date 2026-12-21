@@ -56,4 +56,9 @@ with DAG(
         append_env=True,
     )
 
-    extract >> load >> transform >> forecast >> upload
+    export = BashOperator(
+        task_id="export_parquet",
+        bash_command=f"pip install duckdb --quiet && cd {PROJECT_DIR} && python export_parquet.py",
+    )
+
+    extract >> load >> transform >> forecast >> [export, upload]
