@@ -1,6 +1,11 @@
 from __future__ import annotations
-import os, re, time
-import duckdb, requests
+
+import os
+import re
+import time
+
+import duckdb
+import requests
 from rapidfuzz import fuzz
 
 DB_PATH = os.getenv("DUCKDB_PATH", "music_pipeline.duckdb")
@@ -34,7 +39,7 @@ def dz_get(path: str, **params) -> dict | None:
 
 
 def clean(title: str) -> str:
-    return re.sub(r"\s*[-(\[]\s*(remaster|live|feat|ft\.|radio edit).*$", "", title, flags=re.I).strip()
+    return re.sub(r"\s*[-(\[]\s*(remaster|live|feat|ft\.|radio edit).*$", "", title, flags=re.IGNORECASE).strip()
 
 
 def album_info(album_id: int) -> tuple[str | None, str | None]:
@@ -47,7 +52,7 @@ def album_info(album_id: int) -> tuple[str | None, str | None]:
 
 def lookup(artist: str, track: str) -> dict | None:
     t = clean(track)
-    first = re.split(r",| & | feat\.? | x ", artist, flags=re.I)[0].strip()
+    first = re.split(r",| & | feat\.? | x ", artist, flags=re.IGNORECASE)[0].strip()
     queries = [f"{artist} {t}"]
     if first != artist:
         queries.append(f"{first} {t}")
