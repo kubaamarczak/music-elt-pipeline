@@ -5,3 +5,5 @@ sources:
     tables:
       - name: raw_scrobbles
       - name: raw_spotify
+      - name: track_metadata
+      - name: album_covers

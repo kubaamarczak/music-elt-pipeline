@@ -11,6 +11,8 @@ spotify_history/
 venv/
 __pycache__/
 *.pyc
+check_up.py
+set_cover_manual.py
 
 # dbt
 music_transform/target/

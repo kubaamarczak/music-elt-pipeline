@@ -256,54 +256,48 @@ def top_block(start_date, end_date):
 
             if view_type == "Top tracks":
                 header_placeholder.header(view_type, anchor=False)
-                data = q(
-                    """
-                    SELECT
-                        track_name  AS "Track",
-                        artist_name AS "Artist",
-                        COUNT(*)    AS "Plays"
-                    FROM stg_scrobbles
-                    WHERE played_date BETWEEN ? AND ?
-                    GROUP BY track_name, artist_name
-                    ORDER BY "Plays" DESC
-                    LIMIT 20
-                    """,
-                    [start_date, end_date],
-                )
+                data = q("""
+                    SELECT ANY_VALUE(cover_url) AS Cover, track_name as Track, artist_name as Artist, COUNT(*) AS Plays
+                    FROM plays_enriched GROUP BY artist_name, track_name
+                    ORDER BY plays DESC LIMIT 20""")
             else:
-                header_placeholder.header(view_type, anchor=False, help="Album data recorded from 29/06/2026 onwards.")
+                header_placeholder.header(view_type, anchor=False)
                 data = q(
-                    """
-                    SELECT
-                        album_name  AS "Album",
-                        artist_name AS "Artist",
-                        COUNT(*)    AS "Plays"
-                    FROM stg_scrobbles
-                    WHERE played_date BETWEEN ? AND ?
-                    AND album_name IS NOT NULL
-                    AND source = 'lastfm'
-                    GROUP BY album_name, artist_name
+                """
+                    SELECT COALESCE(ANY_VALUE(o.cover_url), ANY_VALUE(p.cover_url)) AS "Cover",
+                        p.deezer_album AS "Album",
+                        p.artist_name  AS "Artist",
+                        COUNT(*)       AS "Plays"
+                    FROM plays_enriched p
+                    LEFT JOIN album_covers o
+                        ON LOWER(TRIM(p.artist_name))  = LOWER(TRIM(o.artist_name))
+                        AND LOWER(TRIM(p.deezer_album)) = LOWER(TRIM(o.album_name))
+                    WHERE p.played_date BETWEEN ? AND ?
+                    AND p.deezer_album IS NOT NULL
+                    GROUP BY p.deezer_album, p.artist_name
                     ORDER BY "Plays" DESC
                     LIMIT 20
                     """,
                     [start_date, end_date],
                 )
-            data.index = data.index + 1
+
             st.dataframe(
                 data,
                 width="stretch",
+                hide_index=True,
+                row_height=32,
                 column_config={
-                    "Album": st.column_config.TextColumn("Track", width="medium"),
+                    "Cover": st.column_config.ImageColumn("", width="small"),
+                    "Album": st.column_config.TextColumn("Album", width="medium"),
                     "Track": st.column_config.TextColumn("Track", width="medium"),
                     "Artist": st.column_config.TextColumn("Artist", width="medium"),
                     "Plays": st.column_config.ProgressColumn(
                         "Plays",
                         format="%d",
                         min_value=0,
-                        max_value=int(data["Plays"].max()),
+                        max_value=int(data["Plays"].max()) if len(data) else 1,
                     ),
                 },
-                row_height=32
             )
 
 
@@ -948,8 +942,8 @@ def load_top_artists(start, end) -> pd.DataFrame:
 def load_top_tracks(start, end) -> pd.DataFrame:
     return q(
         """
-        SELECT track_name AS "Track", artist_name AS "Artist", COUNT(*) AS "Plays"
-        FROM stg_scrobbles
+        SELECT ANY_VALUE(cover_url) AS Cover, track_name AS "Track", artist_name AS "Artist", COUNT(*) AS "Plays"
+        FROM plays_enriched
         WHERE CAST(played_date AS DATE) BETWEEN ? AND ?
         GROUP BY track_name, artist_name
         ORDER BY "Plays" DESC
@@ -1073,6 +1067,7 @@ def render_period(grain: str):
                 tracks,
                 width="stretch",
                 column_config={
+                    "Cover": st.column_config.ImageColumn("", width="small"),
                     "Track": st.column_config.TextColumn("Track", width="medium"),
                     "Artist": st.column_config.TextColumn("Artist", width="medium"),
                     "Plays": st.column_config.ProgressColumn(
@@ -1082,7 +1077,8 @@ def render_period(grain: str):
                         max_value=int(tracks["Plays"].max()),
                     ),
                 },
-                row_height=32
+                row_height=32,
+                hide_index=True
             )
 
 
