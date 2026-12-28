@@ -26,7 +26,7 @@ if max_date >= today:  # today is incomplete -> train until yesterday
     max_date = today - pd.Timedelta(days=1)
 
 if (today - max_date).days > 2:  # stale data: abort instead of a wrong forecast
-    raise RuntimeError(f"Letzter Tag in den Daten: {max_date.date()}, Pipeline prüfen")
+    raise RuntimeError(f"Last day in the data: {max_date.date()}, check the pipeline")
 
 first_target = max_date + pd.Timedelta(days=1)
 

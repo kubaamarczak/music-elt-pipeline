@@ -1,4 +1,4 @@
-"""Exportiert die Tabellen aus music_pipeline.duckdb als Parquet für Power BI."""
+"""Exports the tables from music_pipeline.duckdb as Parquet for Power BI."""
 
 import os
 

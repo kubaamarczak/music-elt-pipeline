@@ -103,7 +103,7 @@ st.sidebar.header("Filter", anchor=False)
 if st.sidebar.button("Reload data"):
     get_connection.clear()
     st.cache_data.clear()
-    st.session_state.pop("time_range", None)   # neuer voller Zeitraum
+    st.session_state.pop("time_range", None)   # back to the full time range
     st.rerun()
 
 min_date, max_date = qone("SELECT MIN(played_date), MAX(played_date) FROM stg_scrobbles")
@@ -368,12 +368,12 @@ def activity_block(start_date, end_date):
             fig.update_traces(marker_cornerradius=0.5)
             fig.update_layout(
                 legend={
-                    "orientation": "h",        # alle Wochentage in einer Zeile
-                    "x": 0.01, "y": 0.99,      # innerhalb des Plots, oben links
+                    "orientation": "h",        # all weekdays in one row
+                    "x": 0.01, "y": 0.99,      # inside the plot, top left
                     "xanchor": "left", "yanchor": "top",
-                    "bgcolor": "rgba(0,0,0,0)",  # transparent, die Balken scheinen durch
+                    "bgcolor": "rgba(0,0,0,0)",  # transparent, the bars show through
                     "font": {"size": 10},
-                    "title": {"text": ""},     # entfernt die Überschrift "Day"
+                    "title": {"text": ""},     # removes the "Day" heading
                     "itemsizing": "constant",
                 }
             )

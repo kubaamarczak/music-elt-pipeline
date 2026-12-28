@@ -19,7 +19,7 @@ _album_cache: dict[int, tuple[str | None, str | None]] = {}
 
 
 def dz_get(path: str, **params) -> dict | None:
-    """Deezer meldet Fehler als JSON mit HTTP 200: {"error": {"code": 4, ...}} (4 = Quota)."""
+    """Deezer reports errors as JSON with HTTP 200: {"error": {"code": 4, ...}} (4 = quota)."""
     for attempt in range(5):
         time.sleep(PAUSE)
         r = session.get(f"{API}{path}", params=params, timeout=20)
@@ -35,7 +35,7 @@ def dz_get(path: str, **params) -> dict | None:
                 continue
             return None                          # ex. "no data"
         return data
-    raise RuntimeError("Deezer dauerhaft nicht erreichbar")
+    raise RuntimeError("Deezer still unreachable after 5 attempts")
 
 
 def clean(title: str) -> str:
@@ -101,7 +101,7 @@ def main() -> None:
             WHERE NOT EXISTS (SELECT 1 FROM track_metadata m
                               WHERE m.artist_name = s.artist_name AND m.track_name = s.track_name)
             GROUP BY 1, 2 ORDER BY plays DESC LIMIT ?""", [BATCH]).fetchall()
-        print(f"{len(todo)} Tracks zu holen")
+        print(f"{len(todo)} tracks to fetch")
         for i, (artist, track, _) in enumerate(todo, 1):
             hit = lookup(artist, track)
             vals = [hit[c] for c in COLS] if hit else [None] * len(COLS)

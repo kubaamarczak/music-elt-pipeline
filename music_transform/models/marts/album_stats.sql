@@ -24,7 +24,7 @@ agg AS (
 SELECT
     a.artist_name,
     a.album_name,
-    COALESCE(o.cover_url, a.cover_url) AS cover_url,   -- manueller Override hat Vorrang
+    COALESCE(o.cover_url, a.cover_url) AS cover_url,   -- manual override wins
     a.plays,
     a.hours
 FROM agg a

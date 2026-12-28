@@ -5,5 +5,5 @@ backgroundColor = "#0E0E10"          # near-black
 secondaryBackgroundColor = "#17171A" # sidebar, inputs, cards
 textColor = "#E4E4E7"                # soft white
 font = "sans serif"
-dataframeBorderColor = "#0E0E10"            # gleich wie backgroundColor
-dataframeHeaderBackgroundColor = "#0E0E10"  # Kopfzeile ohne eigenen Streifen
+dataframeBorderColor = "#0E0E10"            # same as backgroundColor
+dataframeHeaderBackgroundColor = "#0E0E10"  # no separate stripe for the header row
