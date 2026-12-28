@@ -41,8 +41,8 @@ Python scripts create these tables. They are declared in `models/staging/sources
 
 - **One staging model.** All cleaning happens in `stg_scrobbles`, so every number downstream follows the same rules.
 - **Spotify stops where Last.fm starts.** Spotify plays count only before the first Last.fm scrobble, so no play is counted twice.
-- **Tables, not views.** The marts are tables, and `stg_scrobbles` overrides the staging default of a view. The dashboard reads it on almost every query, so it is better computed once per run. <!-- inferred -->
-- **The dashboard mostly skips the marts.** Its date filter needs single plays, and `top_artists` and `top_tracks` are already summed over all time. They serve the Parquet export. <!-- inferred -->
+- **Tables, not views.** The marts are tables, and `stg_scrobbles` overrides the staging default of a view. Each is computed once per run.
+- **Not every mart feeds the dashboard.** `top_artists` and `top_tracks` are summed over all time, while the dashboard filters by date and queries single plays. They go to the Parquet export.
 - **Metadata cannot multiply plays.** `plays_enriched` keeps the best match per track before joining, so each play stays one row.
 
 ## Run it
