@@ -1,26 +1,24 @@
+import glob
 import json
 import os
+import sys
 
 import duckdb
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 con = duckdb.connect(os.path.join(BASE_DIR, "music_pipeline.duckdb"))
 
-# load all files
-spotify_files = [
-    "StreamingHistory_music_0.json",
-    "StreamingHistory_music_1.json",
-    "StreamingHistory_music_2.json",
-    "StreamingHistory_music_3.json",
-]
+# load all files (the number of files depends on the size of the export)
+spotify_files = sorted(glob.glob(os.path.join(BASE_DIR, "spotify_history", "StreamingHistory_music_*.json")))
+if not spotify_files:
+    sys.exit("No StreamingHistory_music_*.json files found in spotify_history/")
 
 all_tracks = []
-for filename in spotify_files:
-    path = os.path.join(BASE_DIR, "spotify_history", filename)
+for path in spotify_files:
     with open(path, "r") as f:
         tracks = json.load(f)
         all_tracks.extend(tracks)
-        print(f"{filename}: {len(tracks)} tracks loaded")
+        print(f"{os.path.basename(path)}: {len(tracks)} tracks loaded")
 
 print(f"\nTotal: {len(all_tracks)} tracks")
 
