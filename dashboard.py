@@ -135,9 +135,14 @@ if len(date_range) == 2:
 else:
     start_date, end_date = min_date, max_date
 
+# sample_data.py leaves this marker table in the database
+is_sample = qone("SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'sample_data_info'")[0] > 0
+if is_sample:
+    st.info("Synthetic sample data: the artists, tracks and plays shown here are made up.")
+
 total_plays = qone("SELECT COUNT(*) FROM stg_scrobbles")[0]
 st.caption(
-    f"My own listening history · {total_plays:,} total plays · "
+    f"{'Synthetic sample data' if is_sample else 'My own listening history'} · {total_plays:,} total plays · "
     f"data from {min_date:%b %Y} to {max_date:%d %b %Y}"
 )
 
