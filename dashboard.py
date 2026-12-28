@@ -8,7 +8,6 @@ import streamlit as st
 
 ICON_PATH = os.path.join(os.path.dirname(__file__), "assets", "icon.png")
 
-# must be the first Streamlit command (get_connection() below renders a spinner)
 st.set_page_config(page_title="Music listening dashboard", page_icon=ICON_PATH, layout="wide")
 
 st.markdown(

@@ -4,7 +4,7 @@
 </h1>
 
 [![CI](https://github.com/kubaamarczak/music-elt-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/kubaamarczak/music-elt-pipeline/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Airflow](https://img.shields.io/badge/Airflow-3.3-017CEE?logo=apacheairflow&logoColor=white)
 ![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)
 ![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white)
@@ -111,8 +111,8 @@ music-etl-project/
 
 ### Prerequisites
 
-- Python 3.12 or 3.13 (the pinned numpy does not support 3.11)
-- For your own data: a [Last.fm account](https://www.last.fm) with scrobbling enabled and a Last.fm API key ([apply here](https://www.last.fm/api/account/create))
+- Python 3.12 or 3.13
+- For your own data: a [Last.fm account](https://www.last.fm) with scrobbling enabled and a Last.fm API key ([apply here](https://www.last.fm/api/account/create); **costs 5$ per month** as of 01/12/2026)
 - For the scheduled runs in step 4: Docker Desktop
 
 No Last.fm account? Follow step 1, step 2 and **3a**. The sample data needs no API key.
@@ -160,7 +160,7 @@ cd music_transform
 dbt run
 cd ..
 
-# Forecast for the next 7 days (writes forecast_daily)
+# Forecast for the next 7 days
 python forecast.py
 
 # Start the dashboard
@@ -201,7 +201,7 @@ cd music_transform
 dbt run     # adds the new metadata to the models
 cd ..
 
-# Forecast for the next 7 days (writes forecast_daily)
+# Forecast for the next 7 days
 python forecast.py
 
 # Start the dashboard

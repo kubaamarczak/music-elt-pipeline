@@ -1,8 +1,3 @@
-"""Tables that dbt reads as sources but that no API load fills by itself.
-
-They must exist before the first `dbt run`, even when they are still empty.
-"""
-
 import duckdb
 
 
