@@ -4,13 +4,15 @@
 </h1>
 
 [![CI](https://github.com/kubaamarczak/music-elt-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/kubaamarczak/music-elt-pipeline/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Airflow](https://img.shields.io/badge/Airflow-3.3-017CEE?logo=apacheairflow&logoColor=white)
 ![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)
 ![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white)
 ![Last.fm](https://img.shields.io/badge/Last.fm-D51007?logo=lastdotfm&logoColor=white)
 
 A personal ELT pipeline that collects my music listening history from **Last.fm** and **Spotify**, cleans and enriches it, forecasts the next seven days and shows the result in a public dashboard. It runs once a day.
+
+You can run it without any account: [the setup](#setup) includes made-up sample data.
 
 I built it to learn data engineering by running a small pipeline for real. This page follows the data from start to finish and explains why each tool is there.
 
@@ -178,6 +180,8 @@ music-elt-pipeline/
 ├── enrich.py                # Covers, genre and track length from Deezer
 ├── forecast_build.py        # Model experiments and backtests
 ├── forecast.py              # Daily forecast, weekday model
+├── db_tables.py             # Creates the metadata tables
+├── sample_data.py           # Made-up listening history, no API key needed
 ├── export_parquet.py        # Result tables as Parquet for Power BI
 ├── upload_db_to_hf.py       # Publish the database for the dashboard
 ├── dashboard.py             # Streamlit dashboard
@@ -199,10 +203,11 @@ music-elt-pipeline/
 
 ### Prerequisites
 
-- Python 3.11+
-- Docker Desktop
-- A [Last.fm account](https://www.last.fm) with scrobbling enabled
-- A Last.fm API key ([apply here](https://www.last.fm/api/account/create))
+- Python 3.12 or 3.13
+- For your own data: a [Last.fm account](https://www.last.fm) with scrobbling enabled and a Last.fm API key ([apply here](https://www.last.fm/api/account/create); **costs 5$ per month** as of 01/12/2026)
+- For the scheduled runs in step 4: Docker Desktop
+
+No Last.fm account? Follow step 1, step 2 and **3a**. The sample data needs no API key.
 
 ### 1. Clone & install dependencies
 
@@ -210,20 +215,13 @@ music-elt-pipeline/
 git clone https://github.com/kubaamarczak/music-elt-pipeline
 cd music-elt-pipeline
 python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+source venv/bin/activate     # Windows: venv\Scripts\activate
+pip install -r requirements.txt -r music_transform/requirements.txt
 ```
 
-### 2. Configure environment
+The second file installs dbt. It is separate because the deployed dashboard does not need dbt.
 
-Create a `.env` file in the project root:
-
-```
-LASTFM_API_KEY=your_api_key_here
-LASTFM_USERNAME=your_lastfm_username
-```
-
-### 3. Configure dbt
+### 2. Configure dbt
 
 Create `music_transform/profiles.yml`:
 
@@ -237,7 +235,42 @@ music_transform:
       schema: main
 ```
 
-### 4. Run the pipeline manually
+### 3a. Run with synthetic sample data
+
+`sample_data.py` generates about 18 months of listening history. **All artists, albums, tracks and plays are made up**, and the dashboard says so at the top. The files have the same format as the real sources, so every later step is the real pipeline code.
+
+```bash
+# Generate sample data (replaces extract.py, the Spotify export and enrich.py)
+python sample_data.py
+
+# Load the raw data into DuckDB
+python load_to_duckdb.py
+python load_spotify.py
+
+# Run dbt transformations
+cd music_transform
+dbt run
+cd ..
+
+# Forecast for the next 7 days
+python forecast.py
+
+# Start the dashboard
+streamlit run dashboard.py
+```
+
+The sample ends yesterday, and `forecast.py` rejects data that is out of date. To repeat the run on a later day, start again from `python sample_data.py`.
+
+Before you switch to your own data, delete the sample with `python sample_data.py --remove`. Stop the dashboard first.
+
+### 3b. Run with your own data
+
+Create a `.env` file in the project root:
+
+```
+LASTFM_API_KEY=your_api_key_here
+LASTFM_USERNAME=your_lastfm_username
+```
 
 ```bash
 # Extract & load Last.fm data
@@ -245,28 +278,46 @@ python extract.py
 python load_to_duckdb.py
 
 # (Optional) Load Spotify history
-# Place StreamingHistory_music_*.json files in spotify_history/
+# Place all StreamingHistory_music_*.json files in spotify_history/
 python load_spotify.py
 
 # Run dbt transformations
 cd music_transform
 dbt run
-
-# Forecast for the next 7 days (writes forecast_daily)
 cd ..
+
+# (Optional) Fetch covers, genres and track lengths from Deezer (no API key needed).
+# Looks up the 300 most played new tracks per run, so repeat it for a long history.
+python enrich.py
+cd music_transform
+dbt run     # adds the new metadata to the models
+cd ..
+
+# Forecast for the next 7 days
 python forecast.py
 
 # Start the dashboard
 streamlit run dashboard.py
 ```
 
-### 5. Start airflow (automated daily runs)
+`dbt run` appears twice because `enrich.py` reads the tracks from `stg_scrobbles`, which dbt builds first. Without `enrich.py` the pipeline still works, but the dashboard shows no covers or albums.
+
+### 4. Start Airflow (automated daily runs)
+
+Set up your own data first (3b). Then, once:
 
 ```bash
 cd airflow
-# mkdir -p logs plugins config     # on setup only
-# echo "AIRFLOW_UID=$(id -u)" > .env     # on setup only
+mkdir -p logs plugins config
+echo "AIRFLOW_UID=$(id -u)" > .env
+```
+
+Start Airflow:
+
+```bash
 docker compose up -d
 ```
 
 Then open [http://localhost:8080](http://localhost:8080) (login: `airflow` / `airflow`) and enable the `music_pipeline` DAG.
+
+The last task, `upload`, copies the database to a Hugging Face dataset for the deployed dashboard. It needs an Airflow variable `HF_TOKEN` and your own `HF_REPO_ID` in `airflow/dags/music_pipeline_dag.py`. Without them only this task fails.

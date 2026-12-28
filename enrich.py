@@ -8,6 +8,8 @@ import duckdb
 import requests
 from rapidfuzz import fuzz
 
+from db_tables import create_metadata_tables
+
 DB_PATH = os.getenv("DUCKDB_PATH", "music_pipeline.duckdb")
 BATCH = int(os.getenv("ENRICH_BATCH", "300"))
 THRESHOLD = 85
@@ -89,12 +91,7 @@ COLS = ["deezer_id", "duration_s", "album", "cover_url", "genre", "release_date"
 
 def main() -> None:
     with duckdb.connect(DB_PATH) as con:
-        con.execute("""
-            CREATE TABLE IF NOT EXISTS track_metadata (
-              artist_name VARCHAR, track_name VARCHAR, status VARCHAR,
-              deezer_id BIGINT, duration_s INTEGER, album VARCHAR, cover_url VARCHAR,
-              genre VARCHAR, release_date VARCHAR, rank BIGINT, match_score DOUBLE,
-              fetched_at TIMESTAMP DEFAULT now())""")
+        create_metadata_tables(con)
         todo = con.execute("""
             SELECT artist_name, track_name, COUNT(*) AS plays
             FROM stg_scrobbles s

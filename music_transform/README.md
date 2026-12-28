@@ -24,7 +24,7 @@ Python scripts create these tables. They are declared in `models/staging/sources
 | `raw_scrobbles` | `load_to_duckdb.py` | Last.fm plays, append-only |
 | `raw_spotify` | `load_spotify.py` | Spotify plays longer than 30 seconds |
 | `track_metadata` | `enrich.py` | Deezer match per track, including misses |
-| `album_covers` | By hand | Covers that replace a wrong or missing Deezer cover |
+| `album_covers` | By hand | Covers that replace a wrong or missing Deezer cover. `db_tables.py` creates it empty |
 
 ## Models
 
