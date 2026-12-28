@@ -16,7 +16,7 @@ default_args = {
 with DAG(
     dag_id="music_pipeline",
     default_args=default_args,
-    description="Täglicher Extract → Load → Transform der Last.fm Scrobbles",
+    description="Daily extract → load → transform → forecast → publish of Last.fm scrobbles",
     schedule="0 8 * * *",
     start_date=pendulum.datetime(2026, 7, 28, tz="UTC"),
     catchup=False,

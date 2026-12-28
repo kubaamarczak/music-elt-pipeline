@@ -27,14 +27,14 @@ jobs:
       - name: Lint Python
         run: ruff check .
 
-      # Syntax-Check der Kern-Skripte. Faengt kaputte Refactorings ab,
-      # ohne echte Last.fm/Spotify-Credentials zu brauchen.
+      # Syntax check of the core scripts. Catches broken refactorings
+      # without needing real Last.fm/Spotify credentials.
       - name: Byte-compile core scripts
         run: |
           python -m py_compile extract.py load_to_duckdb.py load_spotify.py dashboard.py
           python -m py_compile airflow/dags/music_pipeline_dag.py
 
-      # Wegwerf-DuckDB-Profil, keine echten Daten/Secrets noetig.
+      # Throwaway DuckDB profile, no real data or secrets needed.
       - name: Configure throwaway dbt profile
         run: |
           mkdir -p ~/.dbt
@@ -48,8 +48,8 @@ jobs:
                 schema: main
           EOF
 
-      # dbt parse validiert Jinja/SQL/YAML-Syntax und ref()/source()-Aufloesung
-      # der Modelle, ohne dass echte Rohdaten vorhanden sein muessen.
+      # dbt parse validates Jinja/YAML syntax and resolves ref()/source()
+      # in the models, without needing any raw data. It does not run the SQL.
       - name: dbt parse
         working-directory: music_transform
         run: |

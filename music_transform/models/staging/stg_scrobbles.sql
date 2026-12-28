@@ -43,7 +43,7 @@ combined AS (
 ),
 
 display_names AS (
-    -- häufigste Schreibweise pro Key; bei Gleichstand die alphabetisch erste
+    -- most frequent spelling per key; on a tie, the alphabetically first
     SELECT artist_key, artist_name
     FROM combined
     GROUP BY artist_key, artist_name

@@ -8,7 +8,7 @@ meta AS (
     SELECT *
     FROM {{ source('main', 'track_metadata') }}
     WHERE status IN ('found', 'manual')
-    -- falls dieselbe Kombination nur in Groß-/Kleinschreibung abweicht: besten Treffer behalten
+    -- if the same pair differs only in upper/lower case: keep the best match
     QUALIFY ROW_NUMBER() OVER (
         PARTITION BY LOWER(TRIM(artist_name)), LOWER(TRIM(track_name))
         ORDER BY match_score DESC, fetched_at DESC
@@ -27,9 +27,9 @@ SELECT
     m.release_date  AS deezer_release_date,
     m.duration_s    AS track_duration_s,
     COALESCE(
-        p.ms_played / 1000.0,                 -- gemessen (nur Spotify-Export)
-        NULLIF(m.duration_s, 0),              -- Last.fm: volle Tracklänge (Obergrenze)
-        (SELECT avg_s FROM avg_dur)           -- kein Treffer: Durchschnitt
+        p.ms_played / 1000.0,                 -- measured (Spotify export only)
+        NULLIF(m.duration_s, 0),              -- Last.fm: full track length (upper bound)
+        (SELECT avg_s FROM avg_dur)           -- no match: average
     ) AS listened_s,
     CASE
         WHEN p.ms_played IS NOT NULL         THEN 'measured'

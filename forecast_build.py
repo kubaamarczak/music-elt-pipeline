@@ -128,7 +128,7 @@ preds = {
     "weekday_mean": activity["weekly_mean"],
 }
 
-# preds: dict Name -> Series (Index = Tagesposition)
+# preds: dict name -> Series (index = day position)
 common = activity["play_count"].index
 for p in preds.values():
     common = common.intersection(p.dropna().index)
@@ -221,12 +221,12 @@ train = activity.iloc[train_index]
 test = activity.iloc[test_index]
 
 m = smf.negativebinomial("play_count ~ is_sat", data=train).fit()
-mu = m.predict(test)  # Punktprognose
+mu = m.predict(test)  # point prediction
 alpha = m.params["alpha"]  # Dispersion
 
 n = 1 / alpha
 p = n / (n + mu)
-lo = nbinom.ppf(0.10, n, p)  # 80-%-Intervall
+lo = nbinom.ppf(0.10, n, p)  # 80-%-interval
 hi = nbinom.ppf(0.90, n, p)
 
 # print("n: ", n, "p: ", p, "[", lo, hi, "]")
@@ -243,12 +243,12 @@ for i, (train_index, test_index) in enumerate(tscv.split(activity["played_date"]
     m = smf.negativebinomial(
         "play_count ~ is_sat", data=activity.iloc[train_index]
     ).fit()
-    mu = m.predict(activity.iloc[test_index])  # Punktprognose
+    mu = m.predict(activity.iloc[test_index])  # point prediction
     alpha = m.params["alpha"]  # Dispersion
 
     n = 1 / alpha
     p = n / (n + mu)
-    lo = nbinom.ppf(0.10, n, p)  # 80-%-Intervall
+    lo = nbinom.ppf(0.10, n, p)  # 80-%-interval
     hi = nbinom.ppf(0.90, n, p)
     n_folds.append(n)
     p_folds.append(p)
@@ -266,11 +266,11 @@ hit = (y >= lo) & (y <= hi)
 miss_under, miss_over = (y < lo), (y > hi)
 # print(hit.mean(), hit[sat].mean(), hit[~sat].mean())
 # print(miss_under.sum(), miss_over.sum())
-# print("ohne Nulltage:", (miss_under & (y > 0)).sum(), miss_over.sum())
-# print("Sa:", miss_under[sat].sum(), miss_over[sat].sum(), " Nicht-Sa:", miss_under[~sat].sum(), miss_over[~sat].sum())
-# print("Sa unter lo:", (y[sat & miss_under]).tolist())
-# print("Nulltage gesamt/Sa:", (y == 0).sum(), (y[sat] == 0).sum())
-# print("Fehlgriffe auf Nulltagen:", (y[~hit] == 0).sum(), "von", (~hit).sum())
+# print("without zero days:", (miss_under & (y > 0)).sum(), miss_over.sum())
+# print("Sat:", miss_under[sat].sum(), miss_over[sat].sum(), " non-Sat:", miss_under[~sat].sum(), miss_over[~sat].sum())
+# print("Sat below lo:", (y[sat & miss_under]).tolist())
+# print("zero days total/Sat:", (y == 0).sum(), (y[sat] == 0).sum())
+# print("misses on zero days:", (y[~hit] == 0).sum(), "of", (~hit).sum())
 
 
 lo_e, hi_e = [], []
@@ -287,14 +287,14 @@ def interval_score(y, l, h, a=0.2):
     return (h - l) + (2 / a) * np.maximum(l - y, 0) + (2 / a) * np.maximum(y - h, 0)
 
 
-for name, l, h in [("NegBin", lo, hi), ("empirisch", lo_e, hi_e)]:
+for name, l, h in [("NegBin", lo, hi), ("empirical", lo_e, hi_e)]:
     s = interval_score(y, l, h)
-    # print(f"{name:10s} gesamt {s.mean():.1f}  Sa {s[sat].mean():.1f}  Nicht-Sa {s[~sat].mean():.1f}")
+    # print(f"{name:10s} total {s.mean():.1f}  Sat {s[sat].mean():.1f}  non-Sat {s[~sat].mean():.1f}")
 
 
 s_nb = interval_score(y, lo, hi)
 s_em = interval_score(y, lo_e, hi_e)
-d = s_nb - s_em  # positiv = empirisch besser
+d = s_nb - s_em  # positive = empirical is better
 
 
 def block_boot(d, block=7, n_boot=5000, seed=42):
@@ -308,8 +308,8 @@ def block_boot(d, block=7, n_boot=5000, seed=42):
     return np.percentile(out, [2.5, 97.5])
 
 
-# print("gesamt:", d.mean(), block_boot(d))
-# print("Sa:    ", d[sat].mean(), np.percentile(
+# print("total:", d.mean(), block_boot(d))
+# print("Sat:   ", d[sat].mean(), np.percentile(
 #    [np.random.default_rng(i).choice(d[sat], sat.sum()).mean() for i in range(5000)], [2.5, 97.5]))
 
 
@@ -509,16 +509,16 @@ above = y > hi_all
 print("MAE:      ", np.abs(y - mu_all).mean())
 print("RMSE:     ", np.sqrt(((y - mu_all) ** 2).mean()))
 print(
-    "Coverage: ", hit.mean(), "| Sa:", hit[sat].mean(), "| Nicht-Sa:", hit[~sat].mean()
+    "Coverage: ", hit.mean(), "| Sat:", hit[sat].mean(), "| non-Sat:", hit[~sat].mean()
 )
 print(
     "Score:    ",
     score.mean(),
-    "| Sa:",
+    "| Sat:",
     score[sat].mean(),
-    "| Nicht-Sa:",
+    "| non-Sat:",
     score[~sat].mean(),
 )
 print(
-    "unter lo:", below.sum(), "| über hi:", above.sum(), "| Nulltage:", (y == 0).sum()
+    "below lo:", below.sum(), "| above hi:", above.sum(), "| zero days:", (y == 0).sum()
 )
